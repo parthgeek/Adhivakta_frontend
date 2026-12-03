@@ -634,8 +634,8 @@ export default function CauseListSearchPage() {
               </div>
             ) : null}
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:items-end">
-              <div>
+            <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
+              <div className="min-w-0">
                 <label className="mb-1 block text-sm font-semibold text-[#355487]">
                   <span className="text-rose-600">*</span> Court Name
                 </label>
@@ -644,7 +644,7 @@ export default function CauseListSearchPage() {
                       value={selectedCourtOptionValue}
                       onChange={(e) => setSelectedCourtOptionValue(e.target.value)}
                       disabled={courtJudgeOptions.length === 0}
-                      className="h-11 w-full rounded-md border border-[#d6deeb] bg-white px-3 py-2 text-sm text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#03234b]"
+                      className="h-11 min-w-0 flex-1 rounded-md border border-[#d6deeb] bg-white px-3 py-2 text-sm text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#03234b]"
                     >
                       <option value="">
                         {courtJudgeOptions.length > 0
@@ -694,7 +694,7 @@ export default function CauseListSearchPage() {
             </div>
 
             {captchaSessionId ? (
-              <div className="mt-5 grid grid-cols-1 items-end gap-4 md:grid-cols-2">
+              <div className="mt-5 grid grid-cols-1 items-start gap-4 md:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-sm font-semibold text-[#355487]">
                     Captcha
@@ -771,6 +771,115 @@ export default function CauseListSearchPage() {
           </div>
         </CardContent>
       </Card>
+
+      {error ? (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          {error}
+        </div>
+      ) : null}
+
+      {result ? (
+        <Card className="overflow-hidden border-[#d6deeb] shadow-sm" data-tour="cause-list-results">
+          <CardContent className="p-0">
+            <div className="border-b border-[#d6deeb] bg-[#eef4fb] px-4 py-3 text-center">
+              <p className="text-xl font-semibold text-[#03234b] sm:text-2xl">
+                {headingComplexName || courtTitle || "Cause List"}
+              </p>
+              {courtTitle ? (
+                <p className="mt-1 text-sm text-[#355487]">In the court of : {courtTitle}</p>
+              ) : null}
+              <p className="mt-1 text-sm font-semibold text-[#355487]">
+                {`${result.listingType === "criminal" ? "Criminal" : "Civil"} Cases Listed on ${toDisplayDate(result.date || selectedDate)}`}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-2 px-4 py-3">
+              <Input
+                value={tableFilter}
+                onChange={(e) => setTableFilter(e.target.value)}
+                placeholder="Search..."
+                className="h-10 max-w-xs border-[#d6deeb]"
+              />
+              <Button
+                type="button"
+                size="icon"
+                className="h-10 w-10 bg-[#03234b] text-white hover:bg-[#042d5e]"
+                aria-label="Search"
+              >
+                <Search className="h-4 w-4" />
+              </Button>
+            </div>
+
+            <div className="overflow-x-auto px-4 pb-5">
+              <table className="w-full min-w-[760px] border-collapse text-sm">
+                <thead>
+                  <tr>
+                    <th className="bg-[#1e3a5f] px-3 py-3 text-left font-semibold text-white">
+                      Sr No
+                    </th>
+                    <th className="bg-[#1f4d3a] px-3 py-3 text-left font-semibold text-white">
+                      Cases
+                    </th>
+                    <th className="bg-[#7a3320] px-3 py-3 text-left font-semibold text-white">
+                      Party Name
+                    </th>
+                    <th className="bg-[#3b2670] px-3 py-3 text-left font-semibold text-white">
+                      Advocate Name
+                    </th>
+                    <th className="bg-[#5a2d20] px-3 py-3 text-left font-semibold text-white">
+                      Category
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredEntries.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="px-3 py-6 text-center text-slate-500">
+                        No cause list entries to display.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredEntries.map((entry, idx) => (
+                      <tr
+                        key={`${entry.case_number}-${idx}`}
+                        className="border-b border-[#d6deeb] align-top hover:bg-[#f6f9fc]"
+                      >
+                        <td className="px-3 py-3 text-[#20324a]">
+                          {entry.serial || idx + 1}
+                        </td>
+                        <td className="px-3 py-3">
+                          <div className="font-medium text-[#20324a]">
+                            {entry.case_number || "—"}
+                          </div>
+                          {entry.next_hearing_date ? (
+                            <div className="mt-2 text-xs text-[#4f5f77]">
+                              Next hearing date:- {entry.next_hearing_date}
+                            </div>
+                          ) : null}
+                          {entry.stage ? (
+                            <div className="mt-1 text-xs text-[#6b7a90]">
+                              Stage: {entry.stage}
+                            </div>
+                          ) : null}
+                        </td>
+                        <td className="px-3 py-3 whitespace-pre-line text-[#20324a]">
+                          {entry.party || "—"}
+                        </td>
+                        <td className="px-3 py-3 text-[#20324a]">
+                          {entry.advocate || "—"}
+                        </td>
+                        <td className="px-3 py-3 text-[#20324a]">
+                          {entry.category || entry.stage || "—"}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+      ) : null}
 
       <Card className="overflow-hidden border-[#d6deeb] shadow-sm" data-tour="personalized-cause-list">
         <CardContent className="p-0">
@@ -1144,114 +1253,7 @@ export default function CauseListSearchPage() {
         </CardContent>
       </Card>
 
-      {error ? (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-          {error}
-        </div>
-      ) : null}
 
-      {result ? (
-        <Card className="overflow-hidden border-[#d6deeb] shadow-sm" data-tour="cause-list-results">
-          <CardContent className="p-0">
-            <div className="border-b border-[#d6deeb] bg-[#eef4fb] px-4 py-3 text-center">
-              <p className="text-xl font-semibold text-[#03234b] sm:text-2xl">
-                {headingComplexName || courtTitle || "Cause List"}
-              </p>
-              {courtTitle ? (
-                <p className="mt-1 text-sm text-[#355487]">In the court of : {courtTitle}</p>
-              ) : null}
-              <p className="mt-1 text-sm font-semibold text-[#355487]">
-                {`${result.listingType === "criminal" ? "Criminal" : "Civil"} Cases Listed on ${toDisplayDate(result.date || selectedDate)}`}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-end gap-2 px-4 py-3">
-              <Input
-                value={tableFilter}
-                onChange={(e) => setTableFilter(e.target.value)}
-                placeholder="Search..."
-                className="h-10 max-w-xs border-[#d6deeb]"
-              />
-              <Button
-                type="button"
-                size="icon"
-                className="h-10 w-10 bg-[#03234b] text-white hover:bg-[#042d5e]"
-                aria-label="Search"
-              >
-                <Search className="h-4 w-4" />
-              </Button>
-            </div>
-
-            <div className="overflow-x-auto px-4 pb-5">
-              <table className="w-full min-w-[760px] border-collapse text-sm">
-                <thead>
-                  <tr>
-                    <th className="bg-[#1e3a5f] px-3 py-3 text-left font-semibold text-white">
-                      Sr No
-                    </th>
-                    <th className="bg-[#1f4d3a] px-3 py-3 text-left font-semibold text-white">
-                      Cases
-                    </th>
-                    <th className="bg-[#7a3320] px-3 py-3 text-left font-semibold text-white">
-                      Party Name
-                    </th>
-                    <th className="bg-[#3b2670] px-3 py-3 text-left font-semibold text-white">
-                      Advocate Name
-                    </th>
-                    <th className="bg-[#5a2d20] px-3 py-3 text-left font-semibold text-white">
-                      Category
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredEntries.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="px-3 py-6 text-center text-slate-500">
-                        No cause list entries to display.
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredEntries.map((entry, idx) => (
-                      <tr
-                        key={`${entry.case_number}-${idx}`}
-                        className="border-b border-[#d6deeb] align-top hover:bg-[#f6f9fc]"
-                      >
-                        <td className="px-3 py-3 text-[#20324a]">
-                          {entry.serial || idx + 1}
-                        </td>
-                        <td className="px-3 py-3">
-                          <div className="font-medium text-[#20324a]">
-                            {entry.case_number || "—"}
-                          </div>
-                          {entry.next_hearing_date ? (
-                            <div className="mt-2 text-xs text-[#4f5f77]">
-                              Next hearing date:- {entry.next_hearing_date}
-                            </div>
-                          ) : null}
-                          {entry.stage ? (
-                            <div className="mt-1 text-xs text-[#6b7a90]">
-                              Stage: {entry.stage}
-                            </div>
-                          ) : null}
-                        </td>
-                        <td className="px-3 py-3 whitespace-pre-line text-[#20324a]">
-                          {entry.party || "—"}
-                        </td>
-                        <td className="px-3 py-3 text-[#20324a]">
-                          {entry.advocate || "—"}
-                        </td>
-                        <td className="px-3 py-3 text-[#20324a]">
-                          {entry.category || entry.stage || "—"}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </CardContent>
-        </Card>
-      ) : null}
     </div>
   );
 }
